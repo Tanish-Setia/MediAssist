@@ -10,9 +10,13 @@ const authMiddleware = (req, res, next) => {
   if (!token) {
     return res.status(401).json({ error: 'Access denied. Token malformed.' });
   }
-
+  if (!process.env.JWT_SECRET) {
+      return res.status(500).json({
+    error: 'Server authentication configuration error.'
+  });
+    }
   try {
-    const decoded = jwt.verify(token, process.env.JWT_SECRET || 'mediassist_jwt_secret_key');
+    const decoded = jwt.verify(token, process.env.JWT_SECRET);
     req.user = decoded;
     // Normalize role in user token object
     if (req.user.role === 'user') {
